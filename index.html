@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpensePro - Premium Family & Investment Tracker</title>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Mobile Overlay Backdrop -->
+    <div class="sidebar-backdrop d-md-none" id="sidebarBackdrop"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="sidebar p-4 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center mb-4 px-2">
+                    <div class="brand-icon-wrapper me-3">
+                        <i class="bi bi-wallet2 text-white fs-5"></i>
+                    </div>
+                    <span class="fs-5 fw-bold tracking-tight">ExpensePro</span>
+                </div>
+                <hr class="sidebar-divider my-3">
+                <ul class="nav nav-pills flex-column gap-2">
+                    <li class="nav-item">
+                        <a href="#dashboard-section" class="nav-link active" data-section="dashboard">
+                            <i class="bi bi-grid-1x2-fill me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#expenses-section" class="nav-link" data-section="expenses">
+                            <i class="bi bi-receipt me-2"></i> All Expenses
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#investments-section" class="nav-link" data-section="investments">
+                            <i class="bi bi-piggy-bank-fill me-2"></i> Investments
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#contributors-section" class="nav-link" data-section="contributors">
+                            <i class="bi bi-people-fill me-2"></i> Monthly Summary & Family
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics-section" class="nav-link" data-section="analytics">
+                            <i class="bi bi-pie-chart-fill me-2"></i> Analytics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings-section" class="nav-link" data-section="settings">
+                            <i class="bi bi-sliders me-2"></i> Settings & Data
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Bottom Sidebar Widget -->
+            <div class="sidebar-footer p-3 rounded-4 bg-glass border">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="small fw-semibold text-muted">Appearance</span>
+                    <div class="form-check form-switch fs-5 m-0">
+                        <input class="form-check-input cursor-pointer" type="checkbox" role="switch" id="themeToggle">
+                    </div>
+                </div>
+                <div class="small text-muted text-center pt-2 border-top">v2.9 Pro Edition</div>
+            </div>
+        </nav>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-content flex-grow-1">
+            <!-- Top Header Navbar -->
+            <header class="navbar navbar-expand px-4 py-3 sticky-top glass-header">
+                <div class="container-fluid p-0">
+                    <button class="btn btn-light border d-md-none me-3 rounded-3 shadow-sm" id="sidebarToggle" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h4 mb-0 fw-bold " id="pageTitle">Dashboard</h1>
+                        <small class="text-muted fw-medium" id="currentDateDisplay"></small>
+                    </div>
+                    <div class="ms-auto d-flex align-items-center gap-3">
+                        <button class="btn btn-primary btn-glow px-4 py-2 d-flex align-items-center gap-2 rounded-pill fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#expenseModal" id="openAddModalBtn">
+                            <i class="bi bi-plus-circle-fill fs-5"></i> Add Expense
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-4 p-md-5">
+
+                <!-- DASHBOARD SECTION -->
+                <section id="dashboard-section" class="content-section">
+                    <!-- Summary Cards -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card summary-card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 icon-box bg-indigo-subtle text-indigo rounded-4 fs-4">
+                                        <i class="bi bi-wallet2"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">Total Expenses</h6>
+                                        <h3 class="mb-0 fw-bold " id="cardTotalExpenses">₹0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card summary-card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 icon-box bg-emerald-subtle text-emerald rounded-4 fs-4">
+                                        <i class="bi bi-calendar-day"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">Today's Expenses</h6>
+                                        <h3 class="mb-0 fw-bold " id="cardTodayExpenses">₹0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card summary-card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 icon-box bg-amber-subtle text-amber rounded-4 fs-4">
+                                        <i class="bi bi-calendar-month"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">This Month</h6>
+                                        <h3 class="mb-0 fw-bold " id="cardMonthExpenses">₹0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-sm-6">
+                            <div class="card summary-card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 icon-box bg-cyan-subtle text-cyan rounded-4 fs-4">
+                                        <i class="bi bi-piggy-bank-fill"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">Total Investments</h6>
+                                        <h3 class="mb-0 fw-bold " id="cardTotalInvestments">₹0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budget & Monthly Actions Row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title fw-bold mb-0">Monthly Budget & Controls</h5>
+                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#budgetModal">
+                                        <i class="bi bi-pencil-square me-1"></i> Set Budget
+                                    </button>
+                                </div>
+                                <div class="mb-2 d-flex justify-content-between text-muted small fw-medium">
+                                    <span>Spent: <strong class="" id="budgetSpentText">₹0</strong></span>
+                                    <span>Budget: <strong class="" id="budgetTargetText">₹30,000</strong></span>
+                                </div>
+                                <div class="progress mb-3 rounded-pill p-1 bg-light" style="height: 14px;">
+                                    <div class="progress-bar rounded-pill bg-primary transition-all" id="budgetProgressBar" role="progressbar" style="width: 0%;"></div>
+                                </div>
+                                <p class="small text-muted mb-4" id="budgetStatusText">Configure your monthly budget.</p>
+                                
+                                <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill px-3" id="clearCurrentMonthBtn">
+                                        <i class="bi bi-trash3 me-1"></i> Clear Current Month Data
+                                    </button>
+                                    <button class="btn btn-sm btn-success rounded-pill px-3 shadow-xs" id="downloadMonthlyReportBtn">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-soft h-100 p-4">
+                                <h5 class="card-title fw-bold mb-3">Contributor Quick Overview</h5>
+                                <div id="dashboardContributorsSummary" class="d-flex flex-column gap-3 mt-2">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="row g-4">
+                        <div class="col-lg-12">
+                            <div class="card border-0 shadow-soft p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title fw-bold mb-0">Recent Transactions & Funding</h5>
+                                    <button class="btn btn-sm btn-link text-decoration-none fw-semibold" id="viewAllExpensesBtn">View All</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th class="py-3 rounded-start-3">Title</th>
+                                                <th class="py-3">Paid By</th>
+                                                <th class="py-3">Category</th>
+                                                <th class="py-3">Notes</th>
+                                                <th class="py-3">Date</th>
+                                                <th class="py-3 rounded-end-3">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- EXPENSES SECTION -->
+                <section id="expenses-section" class="content-section d-none">
+                    <div class="card border-0 shadow-soft p-4 mb-4">
+                        <div class="row g-3 align-items-center mb-4">
+                            <div class="col-md-3">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" class="form-control border-start-0 ps-0" id="searchInput" placeholder="Search title, notes...">
+                                </div>
+                            </div>
+                            <div class="col-md-9 d-flex flex-wrap gap-2 justify-content-md-end">
+                                <select class="form-select w-auto rounded-3" id="filterCategory">
+                                    <option value="">All Categories</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <select class="form-select w-auto rounded-3" id="filterContributor">
+                                    <option value="">All Contributors</option>
+                                </select>
+                                <select class="form-select w-auto rounded-3" id="filterMonth">
+                                    <option value="">All Months</option>
+                                </select>
+                                <select class="form-select w-auto rounded-3" id="sortBy">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="highest">High to Low</option>
+                                    <option value="lowest">Low to High</option>
+                                </select>
+                                <button class="btn btn-outline-secondary rounded-3 px-3" id="clearFiltersBtn">Reset</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 rounded-start-3">Date</th>
+                                        <th class="py-3">Title</th>
+                                        <th class="py-3">Paid By</th>
+                                        <th class="py-3">Category</th>
+                                        <th class="py-3">Payment</th>
+                                        <th class="py-3">Notes</th>
+                                        <th class="py-3">Amount</th>
+                                        <th class="py-3 text-end rounded-end-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="emptyState" class="text-center py-5 d-none">
+                            <i class="bi bi-receipt display-1 text-muted opacity-50 mb-3"></i>
+                            <h4 class="fw-bold">No expenses found</h4>
+                            <p class="text-muted mb-4">Start recording your spending by adding a new expense.</p>
+                            <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#expenseModal">Add Expense</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- INVESTMENTS SECTION -->
+                <section id="investments-section" class="content-section d-none">
+                    <div class="card border-0 shadow-soft p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 class="card-title fw-bold mb-1">Investments & Savings Portfolio</h5>
+                                <p class="text-muted small mb-0">Track Gold, Fixed Deposits (FD), Mutual Funds, Stocks, and add/withdraw funds anytime.</p>
+                            </div>
+                            <button class="btn btn-primary rounded-pill px-4 shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#investmentModal" id="openAddInvestmentBtn">
+                                <i class="bi bi-plus-circle-fill"></i> Add Investment
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 rounded-start-3">Asset Title</th>
+                                        <th class="py-3">Type</th>
+                                        <th class="py-3">Owner</th>
+                                        <th class="py-3">Current Balance</th>
+                                        <th class="py-3">Start Date</th>
+                                        <th class="py-3 text-end rounded-end-3">Actions (Deposit / Withdraw)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investmentsTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="investmentEmptyState" class="text-center py-5 d-none">
+                            <i class="bi bi-piggy-bank display-1 text-muted opacity-50 mb-3"></i>
+                            <h4 class="fw-bold">No investments recorded yet</h4>
+                            <p class="text-muted mb-4">Add your Gold, FD, or other investments to track growth.</p>
+                            <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#investmentModal">Add Investment</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CONTRIBUTORS & DETAILED SUMMARY SECTION -->
+                <section id="contributors-section" class="content-section d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-12">
+                            <div class="card border-0 shadow-soft p-4 mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div>
+                                        <h5 class="card-title fw-bold mb-1">Detailed Monthly Summary & Contributors</h5>
+                                        <p class="text-muted small mb-0">Month-wise breakdown showing who contributed and where money was spent.</p>
+                                    </div>
+                                    <button class="btn btn-success rounded-pill px-4 shadow-sm" id="downloadReportFromTab">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+                                    </button>
+                                </div>
+                                <div id="detailedMonthlySummaryContainer" class="d-flex flex-column gap-4">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ANALYTICS SECTION -->
+                <section id="analytics-section" class="content-section d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-soft p-4 h-100">
+                                <h5 class="card-title fw-bold mb-4">Category Breakdown</h5>
+                                <div class="chart-container" style="position: relative; height:320px;">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-soft p-4 h-100">
+                                <h5 class="card-title fw-bold mb-4">Contributor Share</h5>
+                                <div class="chart-container" style="position: relative; height:320px;">
+                                    <canvas id="contributorChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS SECTION -->
+                <section id="settings-section" class="content-section d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-soft p-4 h-100">
+                                <h5 class="card-title fw-bold mb-3">Data Management & Reports</h5>
+                                <p class="text-muted small mb-4">Export or import your complete dataset securely.</p>
+                                <div class="d-flex flex-wrap gap-2 mb-4">
+                                    <button class="btn btn-outline-success rounded-pill px-3" id="exportCsvBtn"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV</button>
+                                    <button class="btn btn-outline-primary rounded-pill px-3" id="exportJsonBtn"><i class="bi bi-file-earmark-code me-1"></i> Export JSON</button>
+                                    <button class="btn btn-success rounded-pill px-3 shadow-xs" id="settingsDownloadPdfBtn"><i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report</button>
+                                </div>
+                                <hr class="my-4">
+                                <h6 class="text-danger fw-bold mb-2">Danger Zone</h6>
+                                <p class="text-muted small mb-3">Permanently wipe all stored local records.</p>
+                                <button class="btn btn-danger rounded-pill px-4 shadow-xs" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i> Clear All Expenses & Investments</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT EXPENSE MODAL -->
+    <div class="modal fade" id="expenseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form id="expenseForm" novalidate>
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold" id="expenseModalLabel">Add Expense</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="expenseId">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Expense Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3 py-2" id="expenseTitle" required placeholder="e.g., Grocery Shopping, Electricity Bill">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Amount (₹) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0.01" class="form-control rounded-3 py-2" id="expenseAmount" required placeholder="0.00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Paid By (Contributor) <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-3 py-2" id="expenseContributor" required>
+                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="Manish">Manish</option>
+                                    <option value="Mummy">Mummy</option>
+                                    <option value="Papa">Papa</option>
+                                    <option value="Sumit">Sumit</option>
+                                    <option value="Amit">Amit</option>
+                                    <option value="Other">Other / Combined</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Custom Combined Contributor Input -->
+                        <div class="mb-3 d-none" id="customContributorContainer">
+                            <label class="form-label text-primary fw-semibold small">Enter Combined Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3 py-2" id="customContributorInput" placeholder="e.g., Manish + Amit">
+                            <small class="text-muted">Type multiple names combined together.</small>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-3 py-2" id="expenseCategory" required>
+                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Bills">Bills</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control rounded-3 py-2" id="expenseDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Payment Method</label>
+                            <select class="form-select rounded-3 py-2" id="expensePayment">
+                                <option value="Cash">Cash</option>
+                                <option value="UPI" selected>UPI</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Notes / Where spent (Optional)</label>
+                            <textarea class="form-control rounded-3" id="expenseNotes" rows="2" placeholder="Details of expense..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT INVESTMENT MODAL -->
+    <div class="modal fade" id="investmentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form id="investmentForm" novalidate>
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold" id="investmentModalLabel">Add Investment / Asset</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="investmentId">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Asset Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3 py-2" id="investmentTitle" required placeholder="e.g., Gold Ring, SBI FD, Mutual Funds">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Investment Type <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-3 py-2" id="investmentType" required>
+                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="Gold">Gold</option>
+                                    <option value="FD">Fixed Deposit (FD)</option>
+                                    <option value="Mutual Fund">Mutual Fund</option>
+                                    <option value="Stocks">Stocks</option>
+                                    <option value="Real Estate">Real Estate</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Owner <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-3 py-2" id="investmentOwner" required>
+                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="Manish">Manish</option>
+                                    <option value="Mummy">Mummy</option>
+                                    <option value="Papa">Papa</option>
+                                    <option value="Sumit">Sumit</option>
+                                    <option value="Amit">Amit</option>
+                                    <option value="Family">Family</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Initial Amount (₹) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" class="form-control rounded-3 py-2" id="investmentAmount" required placeholder="0.00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control rounded-3 py-2" id="investmentDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Notes (Optional)</label>
+                            <textarea class="form-control rounded-3" id="investmentNotes" rows="2" placeholder="Bank name, folio number, details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save Investment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSACTION (DEPOSIT / WITHDRAW) MODAL FOR INVESTMENTS -->
+    <div class="modal fade" id="investmentTxModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form id="investmentTxForm">
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold" id="txModalTitle">Deposit / Withdraw</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="txInvestmentId">
+                        <input type="hidden" id="txType">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small" id="txAmountLabel">Amount (₹) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="1" class="form-control rounded-3 py-2" id="txAmount" required placeholder="0.00">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Note / Remark</label>
+                            <input type="text" class="form-control rounded-3 py-2" id="txNote" placeholder="e.g., Monthly SIP addition">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 shadow-sm" id="txSubmitBtn">Confirm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUDGET MODAL -->
+    <div class="modal fade" id="budgetModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form id="budgetForm">
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold">Set Monthly Budget</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <input type="number" min="1" class="form-control rounded-3 py-2" id="budgetInput" required placeholder="30000">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 shadow-sm">Save Budget</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-bg-primary border-0 rounded-4 shadow" role="alert">
+            <div class="d-flex">
+                <div class="toast-body py-3 fw-medium" id="toastMessage">Success</div>
+                <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
