@@ -18,7 +18,7 @@
 <body>
 
     <!-- Mobile Overlay Backdrop -->
-    <div class="sidebar-backdrop d-md-none" id="sidebarBackdrop"></div>
+    <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
 
     <div class="app-container">
         <!-- Sidebar Navigation -->
@@ -40,6 +40,11 @@
                     <li>
                         <a href="#expenses-section" class="nav-link" data-section="expenses">
                             <i class="bi bi-receipt me-2"></i> All Expenses
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#income-section" class="nav-link" data-section="income">
+                            <i class="bi bi-cash-stack me-2"></i> Money Given / Income
                         </a>
                     </li>
                     <li>
@@ -73,7 +78,7 @@
                         <input class="form-check-input cursor-pointer" type="checkbox" role="switch" id="themeToggle">
                     </div>
                 </div>
-                <div class="small text-muted text-center pt-2 border-top">v2.9 Pro Edition</div>
+                <div class="small text-muted text-center pt-2 border-top">v3.1 Pro Edition</div>
             </div>
         </nav>
 
@@ -82,7 +87,7 @@
             <!-- Top Header Navbar -->
             <header class="navbar navbar-expand px-4 py-3 sticky-top glass-header">
                 <div class="container-fluid p-0">
-                    <button class="btn btn-light border d-md-none me-3 rounded-3 shadow-sm" id="sidebarToggle" aria-label="Toggle Sidebar">
+                    <button class="btn btn-light border d-lg-none me-3 rounded-3 shadow-sm" id="sidebarToggle" aria-label="Toggle Sidebar">
                         <i class="bi bi-list fs-5"></i>
                     </button>
                     <div>
@@ -90,6 +95,9 @@
                         <small class="text-muted fw-medium" id="currentDateDisplay"></small>
                     </div>
                     <div class="ms-auto d-flex align-items-center gap-3">
+                        <button class="btn btn-success btn-glow px-3 py-2 d-flex align-items-center gap-2 rounded-pill fw-semibold shadow-sm text-white" data-bs-toggle="modal" data-bs-target="#incomeModal">
+                            <i class="bi bi-plus-circle-fill"></i> Add Income
+                        </button>
                         <button class="btn btn-primary btn-glow px-4 py-2 d-flex align-items-center gap-2 rounded-pill fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#expenseModal" id="openAddModalBtn">
                             <i class="bi bi-plus-circle-fill fs-5"></i> Add Expense
                         </button>
@@ -102,9 +110,9 @@
 
                 <!-- DASHBOARD SECTION -->
                 <section id="dashboard-section" class="content-section">
-                    <!-- Summary Cards -->
+                    <!-- Summary Cards (All 5 Cards Visible) -->
                     <div class="row g-4 mb-4">
-                        <div class="col-xl-3 col-sm-6">
+                        <div class="col-xl-4 col-sm-6">
                             <div class="card summary-card border-0 shadow-soft h-100 p-4">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0 icon-box bg-indigo-subtle text-indigo rounded-4 fs-4">
@@ -117,7 +125,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-xl-3 col-sm-6">
+                        <div class="col-xl-4 col-sm-6">
                             <div class="card summary-card border-0 shadow-soft h-100 p-4">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0 icon-box bg-emerald-subtle text-emerald rounded-4 fs-4">
@@ -130,20 +138,33 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-xl-3 col-sm-6">
+                        <div class="col-xl-4 col-sm-6">
                             <div class="card summary-card border-0 shadow-soft h-100 p-4">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0 icon-box bg-amber-subtle text-amber rounded-4 fs-4">
                                         <i class="bi bi-calendar-month"></i>
                                     </div>
                                     <div class="flex-grow-1 ms-3">
-                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">This Month</h6>
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">This Month Spend</h6>
                                         <h3 class="mb-0 fw-bold " id="cardMonthExpenses">₹0</h3>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-xl-3 col-sm-6">
+                        <div class="col-xl-6 col-sm-6">
+                            <div class="card summary-card border-0 shadow-soft h-100 p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 icon-box bg-success-subtle text-success rounded-4 fs-4">
+                                        <i class="bi bi-cash-stack"></i>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1 fs-7 fw-semibold">Money Given (Month)</h6>
+                                        <h3 class="mb-0 fw-bold text-success" id="cardMonthIncome">₹0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-6 col-sm-6">
                             <div class="card summary-card border-0 shadow-soft h-100 p-4">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-shrink-0 icon-box bg-cyan-subtle text-cyan rounded-4 fs-4">
@@ -151,7 +172,7 @@
                                     </div>
                                     <div class="flex-grow-1 ms-3">
                                         <h6 class="text-muted mb-1 fs-7 fw-semibold">Total Investments</h6>
-                                        <h3 class="mb-0 fw-bold " id="cardTotalInvestments">₹0</h3>
+                                        <h3 class="mb-0 fw-bold text-cyan" id="cardTotalInvestments">₹0</h3>
                                     </div>
                                 </div>
                             </div>
@@ -292,6 +313,44 @@
                     </div>
                 </section>
 
+                <!-- MONEY GIVEN / INCOME SECTION -->
+                <section id="income-section" class="content-section d-none">
+                    <div class="card border-0 shadow-soft p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 class="card-title fw-bold mb-1">Money Given / Income Records</h5>
+                                <p class="text-muted small mb-0">Track how much money was received or given out each month.</p>
+                            </div>
+                            <button class="btn btn-success rounded-pill px-4 shadow-sm text-white" data-bs-toggle="modal" data-bs-target="#incomeModal">
+                                <i class="bi bi-plus-circle-fill me-1"></i> Add Income Record
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 rounded-start-3">Date</th>
+                                        <th class="py-3">Source / Title</th>
+                                        <th class="py-3">Received By / Given To</th>
+                                        <th class="py-3">Notes</th>
+                                        <th class="py-3">Amount</th>
+                                        <th class="py-3 text-end rounded-end-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incomeTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="incomeEmptyState" class="text-center py-5 d-none">
+                            <i class="bi bi-cash-stack display-1 text-muted opacity-50 mb-3"></i>
+                            <h4 class="fw-bold">No income records found</h4>
+                            <p class="text-muted mb-4">Start adding money records to track funds received.</p>
+                            <button class="btn btn-success rounded-pill px-4 shadow-sm text-white" data-bs-toggle="modal" data-bs-target="#incomeModal">Add Income</button>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- INVESTMENTS SECTION -->
                 <section id="investments-section" class="content-section d-none">
                     <div class="card border-0 shadow-soft p-4 mb-4">
@@ -317,9 +376,7 @@
                                         <th class="py-3 text-end rounded-end-3">Actions (Deposit / Withdraw)</th>
                                     </tr>
                                 </thead>
-                                <tbody id="investmentsTableBody">
-                                    <!-- Populated dynamically -->
-                                </tbody>
+                                <tbody id="investmentsTableBody"></tbody>
                             </table>
                         </div>
 
@@ -340,7 +397,7 @@
                                 <div class="d-flex justify-content-between align-items-center mb-4">
                                     <div>
                                         <h5 class="card-title fw-bold mb-1">Detailed Monthly Summary & Contributors</h5>
-                                        <p class="text-muted small mb-0">Month-wise breakdown showing who contributed and where money was spent.</p>
+                                        <p class="text-muted small mb-0">Month-wise breakdown showing who contributed, money given, and where money was spent.</p>
                                     </div>
                                     <button class="btn btn-success rounded-pill px-4 shadow-sm" id="downloadReportFromTab">
                                         <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
@@ -391,7 +448,7 @@
                                 <hr class="my-4">
                                 <h6 class="text-danger fw-bold mb-2">Danger Zone</h6>
                                 <p class="text-muted small mb-3">Permanently wipe all stored local records.</p>
-                                <button class="btn btn-danger rounded-pill px-4 shadow-xs" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i> Clear All Expenses & Investments</button>
+                                <button class="btn btn-danger rounded-pill px-4 shadow-xs" id="clearAllBtn"><i class="bi bi-trash3 me-1"></i> Clear All Data</button>
                             </div>
                         </div>
                     </div>
@@ -479,6 +536,57 @@
                     <div class="modal-footer border-0 pt-0 pb-4 px-4">
                         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT INCOME MODAL -->
+    <div class="modal fade" id="incomeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form id="incomeForm" novalidate>
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <h5 class="modal-title fw-bold" id="incomeModalLabel">Add Money Given / Income</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="incomeId">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Source / Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3 py-2" id="incomeTitle" required placeholder="e.g., Salary, Pocket Money, Freelance">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Amount (₹) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0.01" class="form-control rounded-3 py-2" id="incomeAmount" required placeholder="0.00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Received By / Given To <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-3 py-2" id="incomeReceiver" required>
+                                    <option value="" disabled selected>Choose...</option>
+                                    <option value="Manish">Manish</option>
+                                    <option value="Mummy">Mummy</option>
+                                    <option value="Papa">Papa</option>
+                                    <option value="Sumit">Sumit</option>
+                                    <option value="Amit">Amit</option>
+                                    <option value="Family">Family</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control rounded-3 py-2" id="incomeDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Notes (Optional)</label>
+                            <textarea class="form-control rounded-3" id="incomeNotes" rows="2" placeholder="Details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm text-white">Save Income</button>
                     </div>
                 </form>
             </div>

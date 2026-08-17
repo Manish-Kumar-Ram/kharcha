@@ -1,10 +1,11 @@
 let expenses = [];
+let incomes = [];
 let investments = [];
 let monthlyBudget = 30000;
 let categoryChartInstance = null;
 let contributorChartInstance = null;
 
-const defaultContributors = ['Manish', 'Mummy', 'Papa', 'Sumit', 'Amit'];
+const defaultContributors = ['Manish', 'Mummy', 'Papa', 'Sumit', 'Amit', 'Family'];
 
 // DOM Elements
 const sidebar = document.getElementById('sidebar');
@@ -32,6 +33,18 @@ const expenseCategoryInput = document.getElementById('expenseCategory');
 const expenseDateInput = document.getElementById('expenseDate');
 const expensePaymentInput = document.getElementById('expensePayment');
 const expenseNotesInput = document.getElementById('expenseNotes');
+
+// Income Modal Elements
+const incomeForm = document.getElementById('incomeForm');
+const incomeModalEl = document.getElementById('incomeModal');
+const incomeModal = new bootstrap.Modal(incomeModalEl);
+const incomeModalLabel = document.getElementById('incomeModalLabel');
+const incomeIdInput = document.getElementById('incomeId');
+const incomeTitleInput = document.getElementById('incomeTitle');
+const incomeAmountInput = document.getElementById('incomeAmount');
+const incomeReceiverInput = document.getElementById('incomeReceiver');
+const incomeDateInput = document.getElementById('incomeDate');
+const incomeNotesInput = document.getElementById('incomeNotes');
 
 // Investment Modal Elements
 const investmentForm = document.getElementById('investmentForm');
@@ -80,9 +93,13 @@ const viewAllExpensesBtn = document.getElementById('viewAllExpensesBtn');
 const cardTotalExpenses = document.getElementById('cardTotalExpenses');
 const cardTodayExpenses = document.getElementById('cardTodayExpenses');
 const cardMonthExpenses = document.getElementById('cardMonthExpenses');
+const cardMonthIncome = document.getElementById('cardMonthIncome');
 const cardTotalInvestments = document.getElementById('cardTotalInvestments');
 const dashboardContributorsSummary = document.getElementById('dashboardContributorsSummary');
 const detailedMonthlySummaryContainer = document.getElementById('detailedMonthlySummaryContainer');
+
+const incomeTableBody = document.getElementById('incomeTableBody');
+const incomeEmptyState = document.getElementById('incomeEmptyState');
 
 const investmentsTableBody = document.getElementById('investmentsTableBody');
 const investmentEmptyState = document.getElementById('investmentEmptyState');
@@ -103,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     
     expenseDateInput.value = new Date().toISOString().split('T')[0];
+    incomeDateInput.value = new Date().toISOString().split('T')[0];
     investmentDateInput.value = new Date().toISOString().split('T')[0];
     currentDateDisplay.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 });
@@ -111,6 +129,10 @@ function loadData() {
     const savedExp = localStorage.getItem('expensepro_expenses');
     if (savedExp) {
         try { expenses = JSON.parse(savedExp); } catch (e) { expenses = []; }
+    }
+    const savedInc = localStorage.getItem('expensepro_incomes');
+    if (savedInc) {
+        try { incomes = JSON.parse(savedInc); } catch (e) { incomes = []; }
     }
     const savedInv = localStorage.getItem('expensepro_investments');
     if (savedInv) {
@@ -122,6 +144,10 @@ function loadData() {
 
 function saveExpenses() {
     localStorage.setItem('expensepro_expenses', JSON.stringify(expenses));
+}
+
+function saveIncomes() {
+    localStorage.setItem('expensepro_incomes', JSON.stringify(incomes));
 }
 
 function saveInvestments() {
@@ -245,6 +271,37 @@ function setupEventListeners() {
         expenseModal.hide();
     });
 
+    // Income Form Submission
+    incomeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!incomeForm.checkValidity()) {
+            incomeForm.classList.add('was-validated');
+            return;
+        }
+
+        const id = incomeIdInput.value || 'inc_' + Date.now();
+        const title = incomeTitleInput.value.trim();
+        const amount = parseFloat(incomeAmountInput.value);
+        const receiver = incomeReceiverInput.value;
+        const date = incomeDateInput.value;
+        const notes = incomeNotesInput.value.trim();
+
+        if (incomeIdInput.value) {
+            const index = incomes.findIndex(inc => inc.id === id);
+            if (index !== -1) {
+                incomes[index] = { ...incomes[index], title, amount, receiver, date, notes };
+                showToast('Income record updated successfully!');
+            }
+        } else {
+            incomes.unshift({ id, title, amount, receiver, date, notes, createdAt: Date.now() });
+            showToast('Income record added successfully!');
+        }
+
+        saveIncomes();
+        renderAll();
+        incomeModal.hide();
+    });
+
     // Investment Form Submission
     investmentForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -351,10 +408,12 @@ function setupEventListeners() {
     document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
     document.getElementById('exportJsonBtn').addEventListener('click', exportToJSON);
     document.getElementById('clearAllBtn').addEventListener('click', () => {
-        if (confirm('Permanently delete all expenses and investments?')) {
+        if (confirm('Permanently delete all expenses, incomes, and investments?')) {
             expenses = [];
+            incomes = [];
             investments = [];
             saveExpenses();
+            saveIncomes();
             saveInvestments();
             renderAll();
             showToast('All data cleared.');
@@ -371,6 +430,7 @@ function initTheme() {
 function renderAll() {
     renderDashboard();
     renderExpensesList();
+    renderIncomesList();
     renderInvestmentsList();
     renderDetailedSummary();
     updateFilterDropdowns();
@@ -396,6 +456,12 @@ function updateFilterDropdowns() {
             monthsSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
         }
     });
+    incomes.forEach(i => {
+        if (i.date) {
+            const d = new Date(i.date);
+            monthsSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+    });
     const currMonthVal = filterMonth.value;
     filterMonth.innerHTML = '<option value="">All Months</option>';
     Array.from(monthsSet).sort().reverse().forEach(m => {
@@ -415,7 +481,7 @@ function renderDashboard() {
     const curYear = now.getFullYear();
     const todayStr = now.toISOString().split('T')[0];
 
-    let totalAll = 0, totalToday = 0, totalMonth = 0, totalInv = 0;
+    let totalAll = 0, totalToday = 0, totalMonth = 0, totalMonthIncome = 0, totalInv = 0;
     let contributorTotals = {};
 
     expenses.forEach(exp => {
@@ -429,6 +495,13 @@ function renderDashboard() {
         if (expDate.getMonth() === curMonth && expDate.getFullYear() === curYear) totalMonth += amt;
     });
 
+    incomes.forEach(inc => {
+        const incDate = new Date(inc.date);
+        if (incDate.getMonth() === curMonth && incDate.getFullYear() === curYear) {
+            totalMonthIncome += parseFloat(inc.amount) || 0;
+        }
+    });
+
     investments.forEach(inv => {
         totalInv += parseFloat(inv.amount) || 0;
     });
@@ -436,6 +509,7 @@ function renderDashboard() {
     cardTotalExpenses.textContent = formatCurrency(totalAll);
     cardTodayExpenses.textContent = formatCurrency(totalToday);
     cardMonthExpenses.textContent = formatCurrency(totalMonth);
+    cardMonthIncome.textContent = formatCurrency(totalMonthIncome);
     cardTotalInvestments.textContent = formatCurrency(totalInv);
 
     dashboardContributorsSummary.innerHTML = '';
@@ -534,6 +608,54 @@ function renderExpensesList() {
     }
 }
 
+function renderIncomesList() {
+    incomeTableBody.innerHTML = '';
+    if (incomes.length === 0) {
+        incomeEmptyState.classList.remove('d-none');
+    } else {
+        incomeEmptyState.classList.add('d-none');
+        incomes.forEach(inc => {
+            incomeTableBody.innerHTML += `
+                <tr>
+                    <td class="text-muted">${inc.date}</td>
+                    <td class="fw-semibold">${escapeHtml(inc.title)}</td>
+                    <td><span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">${escapeHtml(inc.receiver)}</span></td>
+                    <td class="text-muted small">${escapeHtml(inc.notes || '-')}</td>
+                    <td class="fw-bold text-success">${formatCurrency(inc.amount)}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-light border me-1 rounded-3" onclick="editIncome('${inc.id}')" title="Edit"><i class="bi bi-pencil text-primary"></i></button>
+                        <button class="btn btn-sm btn-light border rounded-3" onclick="deleteIncome('${inc.id}')" title="Delete"><i class="bi bi-trash text-danger"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+}
+
+function editIncome(id) {
+    const inc = incomes.find(i => i.id === id);
+    if (!inc) return;
+
+    incomeIdInput.value = inc.id;
+    incomeTitleInput.value = inc.title;
+    incomeAmountInput.value = inc.amount;
+    incomeReceiverInput.value = inc.receiver || 'Manish';
+    incomeDateInput.value = inc.date;
+    incomeNotesInput.value = inc.notes || '';
+
+    incomeModalLabel.textContent = 'Edit Money Given / Income';
+    incomeModal.show();
+}
+
+function deleteIncome(id) {
+    if (confirm('Delete this income record?')) {
+        incomes = incomes.filter(i => i.id !== id);
+        saveIncomes();
+        renderAll();
+        showToast('Income record deleted.');
+    }
+}
+
 function renderInvestmentsList() {
     investmentsTableBody.innerHTML = '';
     if (investments.length === 0) {
@@ -589,8 +711,15 @@ function renderDetailedSummary() {
     expenses.forEach(e => {
         if (!e.date) return;
         const monthKey = e.date.substring(0, 7);
-        if (!grouped[monthKey]) grouped[monthKey] = [];
-        grouped[monthKey].push(e);
+        if (!grouped[monthKey]) grouped[monthKey] = { expenses: [], incomes: [] };
+        grouped[monthKey].expenses.push(e);
+    });
+
+    incomes.forEach(i => {
+        if (!i.date) return;
+        const monthKey = i.date.substring(0, 7);
+        if (!grouped[monthKey]) grouped[monthKey] = { expenses: [], incomes: [] };
+        grouped[monthKey].incomes.push(i);
     });
 
     const sortedMonths = Object.keys(grouped).sort().reverse();
@@ -602,34 +731,50 @@ function renderDetailedSummary() {
     sortedMonths.forEach(mKey => {
         const [yr, mo] = mKey.split('-');
         const monthName = new Date(yr, mo - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
-        const monthExpenses = grouped[mKey];
-        const monthTotal = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+        const monthData = grouped[mKey];
+        const monthExpenseTotal = monthData.expenses.reduce((sum, e) => sum + e.amount, 0);
+        const monthIncomeTotal = monthData.incomes.reduce((sum, i) => sum + i.amount, 0);
 
         const contribMap = {};
-        monthExpenses.forEach(e => {
+        monthData.expenses.forEach(e => {
             const c = e.contributor || 'Other';
             contribMap[c] = (contribMap[c] || 0) + e.amount;
         });
 
         let html = `
             <div class="card border p-4 shadow-xs rounded-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                     <h5 class="fw-bold text-primary mb-0"><i class="bi bi-calendar-event me-2"></i>${monthName}</h5>
-                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">Total: ${formatCurrency(monthTotal)}</span>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">Money Given: ${formatCurrency(monthIncomeTotal)}</span>
+                        <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">Spent: ${formatCurrency(monthExpenseTotal)}</span>
+                    </div>
                 </div>
                 <div class="row g-4 mt-1">
                     <div class="col-md-5">
                         <h6 class="fw-semibold small text-muted mb-3 uppercase tracking-wide">Contributions This Month:</h6>
-                        <ul class="list-group list-group-flush small">
+                        <ul class="list-group list-group-flush small mb-3">
         `;
         Object.entries(contribMap).forEach(([cName, cAmt]) => {
             html += `<li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent"><span>${escapeHtml(cName)}</span><strong class="text-primary">${formatCurrency(cAmt)}</strong></li>`;
         });
         html += `
                         </ul>
+        `;
+        if (monthData.incomes.length > 0) {
+            html += `
+                        <h6 class="fw-semibold small text-muted mb-3 uppercase tracking-wide">Money Given / Income Records:</h6>
+                        <ul class="list-group list-group-flush small">
+            `;
+            monthData.incomes.forEach(i => {
+                html += `<li class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent"><span>${escapeHtml(i.title)} (${i.receiver})</span><strong class="text-success">${formatCurrency(i.amount)}</strong></li>`;
+            });
+            html += `</ul>`;
+        }
+        html += `
                     </div>
                     <div class="col-md-7">
-                        <h6 class="fw-semibold small text-muted mb-3 uppercase tracking-wide">Transactions Log:</h6>
+                        <h6 class="fw-semibold small text-muted mb-3 uppercase tracking-wide">Expenses Transactions Log:</h6>
                         <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
                             <table class="table table-sm table-hover align-middle small mb-0">
                                 <thead class="table-light">
@@ -637,9 +782,13 @@ function renderDetailedSummary() {
                                 </thead>
                                 <tbody>
         `;
-        monthExpenses.forEach(e => {
-            html += `<tr><td>${e.date}</td><td>${escapeHtml(e.title)}</td><td><span class="badge bg-indigo-subtle text-indigo">${escapeHtml(e.contributor)}</span></td><td>${e.category}</td><td class="fw-bold text-end">${formatCurrency(e.amount)}</td></tr>`;
-        });
+        if (monthData.expenses.length === 0) {
+            html += `<tr><td colspan="5" class="text-center text-muted">No expenses this month.</td></tr>`;
+        } else {
+            monthData.expenses.forEach(e => {
+                html += `<tr><td>${e.date}</td><td>${escapeHtml(e.title)}</td><td><span class="badge bg-indigo-subtle text-indigo">${escapeHtml(e.contributor)}</span></td><td>${e.category}</td><td class="fw-bold text-end">${formatCurrency(e.amount)}</td></tr>`;
+            });
+        }
         html += `
                                 </tbody>
                             </table>
@@ -657,16 +806,18 @@ function clearCurrentMonthData() {
     const curMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' });
 
-    if (confirm(`Are you sure you want to delete all expenses for the current month (${monthName})? This action cannot be undone.`)) {
+    if (confirm(`Are you sure you want to delete all expenses and income records for the current month (${monthName})? This action cannot be undone.`)) {
         expenses = expenses.filter(e => !e.date || !e.date.startsWith(curMonthPrefix));
+        incomes = incomes.filter(i => !i.date || !i.date.startsWith(curMonthPrefix));
         saveExpenses();
+        saveIncomes();
         renderAll();
         showToast(`Current month (${monthName}) data cleared successfully.`);
     }
 }
 
 function downloadPdfReport() {
-    if (expenses.length === 0 && investments.length === 0) {
+    if (expenses.length === 0 && incomes.length === 0 && investments.length === 0) {
         showToast('No data available to generate report.', 'error');
         return;
     }
@@ -745,22 +896,25 @@ function renderCharts() {
 }
 
 function exportToCSV() {
-    if (expenses.length === 0) return showToast('No data to export.', 'error');
-    let csv = 'Date,Title,Contributor,Category,Payment,Amount,Notes\n';
+    if (expenses.length === 0 && incomes.length === 0) return showToast('No data to export.', 'error');
+    let csv = 'Date,Type,Title,Name/Contributor,Category/Receiver,Payment,Amount,Notes\n';
     expenses.forEach(e => {
-        csv += `${e.date},"${e.title}","${e.contributor}","${e.category}","${e.paymentMethod}",${e.amount},"${e.notes || ''}"\n`;
+        csv += `${e.date},Expense,"${e.title}","${e.contributor}","${e.category}","${e.paymentMethod}",${e.amount},"${e.notes || ''}"\n`;
+    });
+    incomes.forEach(i => {
+        csv += `${i.date},Income,"${i.title}","${i.receiver}",Income,-,${i.amount},"${i.notes || ''}"\n`;
     });
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'expense-data.csv';
+    a.download = 'expensepro-data.csv';
     a.click();
     showToast('CSV exported successfully!');
 }
 
 function exportToJSON() {
-    const backupData = { expenses, investments };
+    const backupData = { expenses, incomes, investments };
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
     const a = document.createElement('a');
     a.href = dataStr;
